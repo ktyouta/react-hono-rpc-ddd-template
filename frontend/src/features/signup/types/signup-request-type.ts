@@ -15,8 +15,8 @@ export const SignupRequestSchema = z.object({
     }),
     password: z.string()
         .nonempty("パスワードを入力してください")
-        .min(3, "パスワードは3文字以上で入力してください")
-        .max(30, "パスワードは30文字以内で入力してください"),
+        .min(8, "パスワードは8文字以上で入力してください")
+        .regex(/^[\x21-\x7E]+$/, "パスワードは半角英数記号で入力してください"),
     confirmPassword: z.string()
         .nonempty("確認用パスワードを入力してください"),
 }).refine((data) => data.password === data.confirmPassword, {

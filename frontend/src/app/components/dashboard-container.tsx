@@ -1,7 +1,8 @@
 import { Dashboard } from '@/components/layouts/dashboard/dashboard';
 import { paths } from '@/config/paths';
 import { useAppNavigation } from '@/hooks/use-app-navigation';
-import { resetLogin } from '@/stores/access-token-store';
+import { resetAccessToken } from '@/stores/access-token-store';
+import { startTransition } from 'react';
 import { HiOutlineHome } from 'react-icons/hi2';
 import { Navigate, Outlet } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -29,7 +30,12 @@ export function DashboardContainer() {
     // ログアウトミューテーション
     const logoutMutation = useLogoutMutation({
         onSuccess: () => {
-            resetLogin();
+            resetAccessToken();
+            // 画面遷移と同時に反映する（先にユーザー情報だけが消えると、ProtectedRoute が redirectTo 付きでログイン画面へ移動させるため）
+            startTransition(() => {
+                setLoginUser(null);
+                appNavigate(paths.login.path);
+            });
         },
         onError: (message: string) => {
             toast.error(message);

@@ -26,7 +26,7 @@ export function useLogin() {
     const { clearSessionCache } = useClearSessionCache();
     // リダイレクト先
     const [searchParams] = useSearchParams();
-    const redirectTo = searchParams.get('redirectTo') || paths.home.path;
+    const redirectTo = paths.login.getRedirectTo(searchParams);
 
     /**
      * ログインリクエスト

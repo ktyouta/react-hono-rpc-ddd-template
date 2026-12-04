@@ -122,7 +122,6 @@ export function Signup(props: PropsType) {
                         <Textbox
                             className={`w-full h-12 px-4 rounded-lg ${errors.password ? 'border-red-500 focus:ring-red-500' : ''}`}
                             type="password"
-                            maxLength={30}
                             autoComplete="off"
                             registration={register("password")}
                         />
@@ -137,7 +136,6 @@ export function Signup(props: PropsType) {
                         <Textbox
                             className={`w-full h-12 px-4 rounded-lg ${errors.confirmPassword ? 'border-red-500 focus:ring-red-500' : ''}`}
                             type="password"
-                            maxLength={30}
                             autoComplete="off"
                             registration={register("confirmPassword")}
                         />
