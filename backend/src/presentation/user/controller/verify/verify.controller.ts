@@ -24,10 +24,12 @@ const verify = new Hono<AppEnv>().get(
 
             const result = await usecase.execute({ refreshToken });
 
-            if (result.status !== "success") {
-                const logMessage = result.status === "user_not_found"
-                    ? "ユーザーが見つかりません"
-                    : "リフレッシュトークンの絶対期限切れ";
+            if (result.isErr()) {
+                const logMessage = result.error.type === "INVALID_TOKEN"
+                    ? "リフレッシュトークンが無効です"
+                    : result.error.type === "USER_NOT_FOUND"
+                        ? "ユーザーが見つかりません"
+                        : "リフレッシュトークンの絶対期限切れ";
                 console.warn(`verify failed: ${logMessage}`);
                 setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
                 return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
@@ -36,12 +38,12 @@ const verify = new Hono<AppEnv>().get(
             return c.json({
                 message: "認証成功",
                 data: {
-                    accessToken: result.dto.value.accessToken,
+                    accessToken: result.value.value.accessToken,
                     userInfo: {
-                        id: result.dto.value.user.id,
-                        name: result.dto.value.user.name,
-                        birthday: result.dto.value.user.birthday,
-                        darkMode: result.dto.value.user.darkMode,
+                        id: result.value.value.user.id,
+                        name: result.value.value.user.name,
+                        birthday: result.value.value.user.birthday,
+                        darkMode: result.value.value.user.darkMode,
                     },
                 },
             }, 200);

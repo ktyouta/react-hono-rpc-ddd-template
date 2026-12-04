@@ -125,7 +125,33 @@
 
 ---
 
-## ケース7: 問題なし
+## ケース7: 違反あり（ルールが SQL にしかなく、集約が検証できない値を受け取っている）
+
+### 状況
+- タスク更新で、Usecase が更新前のタグ ID を生データで取得し、`task.removedTagIds(previousTagIds)` に渡している
+- 外れたタグを削除してよいかの判定が、Repository の `NOT EXISTS` だけで行われている
+- 型チェック・テストは通っている
+
+### 出力
+
+```
+## Backend Review 結果
+
+### 違反あり
+- **ファイル**: backend/src/application/task/usecase/update-task/update-task.usecase.ts:48
+- **違反内容**: 集約が、自分では正しさを検証できない更新前のタグ ID を引数で受け取っている
+- **修正方針**: Repository で既存の `TaskAggregate` を復元し、集約のメソッドで変更を適用して、外れたタグを集約自身が求める
+
+- **ファイル**: backend/src/infrastructure/task/repository/update-task/update-task.repository.ts:62
+- **違反内容**: 「未使用のタグだけ削除する」というドメインルールが SQL にしかない
+- **修正方針**: 判定をドメインサービスに置き、SQL の条件は同時更新に備えた最終防衛に限定する
+```
+
+型チェック・テストが通っていても、この状態を完了として報告しない。
+
+---
+
+## ケース8: 問題なし
 
 ### 出力
 

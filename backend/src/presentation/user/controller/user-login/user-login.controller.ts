@@ -27,7 +27,7 @@ const userLogin = new Hono<AppEnv>().post(
                 case "INVALID_INPUT":
                     return c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
                 case "AUTHENTICATION_FAILED":
-                    return c.json({ message: "IDかパスワードが間違っています。" }, HTTP_STATUS.UNAUTHORIZED);
+                    return c.json({ message: "IDかパスワードが間違っています。" }, HTTP_STATUS.BAD_REQUEST);
                 default: {
                     // 全てのエラー種別を網羅していることを型で保証する
                     error satisfies never;

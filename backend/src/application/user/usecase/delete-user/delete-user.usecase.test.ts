@@ -27,25 +27,31 @@ function createRepository(user: UserAggregate | null, deleted = true) {
 }
 
 describe("DeleteUserUsecase", () => {
-  it("削除できた場合、trueを返すこと", async () => {
+  it("削除できた場合、okを返すこと", async () => {
     const repository = createRepository(createUser());
     const usecase = new DeleteUserUsecase(repository);
 
-    expect(await usecase.execute({ userId: UserId.of(USER_ID) })).toBe(true);
+    const result = await usecase.execute({ userId: UserId.of(USER_ID) });
+
+    expect(result.isOk()).toBe(true);
     expect(repository.deleteUser.mock.calls[0]?.[0].toSnapshot().deleteFlg).toBe(true);
   });
 
-  it("対象ユーザーが存在しない場合、falseを返し、削除しないこと", async () => {
+  it("対象ユーザーが存在しない場合、NOT_FOUNDを返し、削除しないこと", async () => {
     const repository = createRepository(null);
     const usecase = new DeleteUserUsecase(repository);
 
-    expect(await usecase.execute({ userId: UserId.of(USER_ID) })).toBe(false);
+    const result = await usecase.execute({ userId: UserId.of(USER_ID) });
+
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "NOT_FOUND" });
     expect(repository.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("削除できなかった場合、falseを返すこと", async () => {
+  it("削除できなかった場合、NOT_FOUNDを返すこと", async () => {
     const usecase = new DeleteUserUsecase(createRepository(createUser(), false));
 
-    expect(await usecase.execute({ userId: UserId.of(USER_ID) })).toBe(false);
+    const result = await usecase.execute({ userId: UserId.of(USER_ID) });
+
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "NOT_FOUND" });
   });
 });

@@ -25,11 +25,11 @@ export const authMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
 
         const result = await usecase.execute({ userId });
 
-        if (!result) {
+        if (result.isErr()) {
             return c.json({ message: "認証エラー" }, HTTP_STATUS.UNAUTHORIZED);
         }
 
-        const userInfo = result.value;
+        const userInfo = result.value.value;
 
         c.set("user", {
             userId,

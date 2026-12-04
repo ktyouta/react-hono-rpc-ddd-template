@@ -23,11 +23,11 @@ const updateUserDarkMode = new Hono<AppEnv>().patch(
 
         const result = await usecase.execute({ userId: user.userId, darkMode: body.darkMode });
 
-        if (!result) {
+        if (result.isErr()) {
             return c.json({ message: "ユーザーが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
         }
 
-        return c.json({ message: "ダークモード設定を更新しました。", data: result.value }, HTTP_STATUS.OK);
+        return c.json({ message: "ダークモード設定を更新しました。", data: result.value.value }, HTTP_STATUS.OK);
     }
 );
 

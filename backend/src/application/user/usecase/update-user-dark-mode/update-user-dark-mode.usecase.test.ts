@@ -33,25 +33,25 @@ describe("UpdateUserDarkModeUsecase", () => {
 
     const result = await usecase.execute({ userId: UserId.of(USER_ID), darkMode: true });
 
-    expect(result?.value.darkMode).toBe(true);
+    expect(result._unsafeUnwrap().value.darkMode).toBe(true);
     expect(repository.updateDarkMode.mock.calls[0]?.[0].darkMode).toBe(true);
   });
 
-  it("対象ユーザーが存在しない場合、nullを返し、更新しないこと", async () => {
+  it("対象ユーザーが存在しない場合、NOT_FOUNDを返し、更新しないこと", async () => {
     const repository = createRepository(null);
     const usecase = new UpdateUserDarkModeUsecase(repository);
 
     const result = await usecase.execute({ userId: UserId.of(USER_ID), darkMode: true });
 
-    expect(result).toBeNull();
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "NOT_FOUND" });
     expect(repository.updateDarkMode).not.toHaveBeenCalled();
   });
 
-  it("更新できなかった場合、nullを返すこと", async () => {
+  it("更新できなかった場合、NOT_FOUNDを返すこと", async () => {
     const usecase = new UpdateUserDarkModeUsecase(createRepository(createUser(), false));
 
     const result = await usecase.execute({ userId: UserId.of(USER_ID), darkMode: true });
 
-    expect(result).toBeNull();
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "NOT_FOUND" });
   });
 });

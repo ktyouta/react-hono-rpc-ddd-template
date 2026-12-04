@@ -75,7 +75,7 @@ describe("PATCH /api/v1/user-password", () => {
         expect(otherUserLoginRow.passwordHash).toBe(otherUserPasswordHash.value);
     });
 
-    it("現在のパスワードが誤っている場合、401を返しパスワードは更新されないこと", async () => {
+    it("現在のパスワードが誤っている場合、400を返しパスワードは更新されないこと", async () => {
         const db = drizzle(env.DB, { schema });
         const now = new Date().toISOString();
 
@@ -113,7 +113,7 @@ describe("PATCH /api/v1/user-password", () => {
             }),
         });
 
-        expect(res.status).toBe(401);
+        expect(res.status).toBe(400);
 
         const [loginRow] = await db.select().from(userLoginMaster).where(eq(userLoginMaster.userId, userId));
 

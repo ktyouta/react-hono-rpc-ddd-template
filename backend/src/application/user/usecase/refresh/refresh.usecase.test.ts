@@ -34,39 +34,38 @@ describe("RefreshUsecase", () => {
     vi.useRealTimers();
   });
 
-  it("トークンが正しくユーザーが存在する場合、successと新しいトークンを返すこと", async () => {
+  it("トークンが正しくユーザーが存在する場合、okと新しいトークンを返すこと", async () => {
     const usecase = new RefreshUsecase(createRepository(PROFILE), testConfig);
     const refreshToken = await RefreshToken.create(UserId.of(PROFILE.id), testConfig);
 
     const result = await usecase.execute({ refreshToken });
 
-    expect(result.status).toBe("success");
-    if (result.status !== "success") {
-      return;
-    }
-    expect(result.dto.value.accessToken).toBeTruthy();
-    expect(result.dto.value.refreshToken).toBeTruthy();
+    const dto = result._unsafeUnwrap();
+    expect(dto.value.accessToken).toBeTruthy();
+    expect(dto.value.refreshToken).toBeTruthy();
   });
 
-  it("トークンが不正な場合、invalid_tokenを返すこと", async () => {
-    const usecase = new RefreshUsecase(createRepository(PROFILE), testConfig);
+  it("トークンが不正な場合、INVALID_TOKENを返し、ユーザーを取得しないこと", async () => {
+    const repository = createRepository(PROFILE);
+    const usecase = new RefreshUsecase(repository, testConfig);
     const refreshToken = RefreshToken.get(new Cookie({ [RefreshToken.COOKIE_KEY]: "invalid-token" }), testConfig);
 
     const result = await usecase.execute({ refreshToken });
 
-    expect(result.status).toBe("invalid_token");
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "INVALID_TOKEN" });
+    expect(repository.findUserProfile).not.toHaveBeenCalled();
   });
 
-  it("ユーザーが存在しない場合、user_not_foundを返すこと", async () => {
+  it("ユーザーが存在しない場合、USER_NOT_FOUNDを返すこと", async () => {
     const usecase = new RefreshUsecase(createRepository(undefined), testConfig);
     const refreshToken = await RefreshToken.create(UserId.of(PROFILE.id), testConfig);
 
     const result = await usecase.execute({ refreshToken });
 
-    expect(result.status).toBe("user_not_found");
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "USER_NOT_FOUND" });
   });
 
-  it("ログインから7日を過ぎている場合、expiredを返すこと", async () => {
+  it("ログインから7日を過ぎている場合、EXPIREDを返すこと", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const usecase = new RefreshUsecase(createRepository(PROFILE), testConfig);
 
@@ -80,6 +79,6 @@ describe("RefreshUsecase", () => {
 
     const result = await usecase.execute({ refreshToken: refreshedToken });
 
-    expect(result.status).toBe("expired");
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "EXPIRED" });
   });
 });

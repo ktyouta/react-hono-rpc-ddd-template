@@ -40,8 +40,8 @@
   - `UserLoginEntity.verifyPassword` は `RawPassword`、`hashNewPassword` は `NewPassword` を受け取る。`IUserLoginRepository.getLoginUser` は `LoginName` を受け取る
   - user・auth の Usecase は neverthrow の Result を返す。引数はオブジェクト（`{ body }`・`{ userId, body }`）にする
   - `UserName` の `of` は Repository が DB の値から生成するため置く。`UserBirthday`・`NewPassword`・`LoginName`・`RawPassword` は DB の値から生成する箇所がないため `of` を置かない
-  - `LoginUsecase` は `INVALID_INPUT`（空の入力）・`AUTHENTICATION_FAILED`（ユーザーなし・パスワード不一致・プロフィールなし。応答は従来どおり 401）を返す
-  - `UpdatePasswordUsecase` は `INVALID_INPUT`・`CURRENT_PASSWORD_MISMATCH`・`NOT_FOUND`（応答はどちらも従来どおり 401）を返す
+  - `LoginUsecase` は `INVALID_INPUT`（空の入力）・`AUTHENTICATION_FAILED`（ユーザーなし・パスワード不一致・プロフィールなし。応答は 400。401 はフロントがログインの期限切れとして扱うため使わない）を返す
+  - `UpdatePasswordUsecase` は `INVALID_INPUT`・`CURRENT_PASSWORD_MISMATCH`・`NOT_FOUND`（応答はどちらも 400。理由は `LoginUsecase` と同じ）を返す
   - throw / err の基準・zod の役割・メッセージの置き場所を CLAUDE.md（バックエンド固有の設計指針「入力値検証とエラーの扱い」）に明記する
 
 ### Claudeの提案をユーザーが承認したもの

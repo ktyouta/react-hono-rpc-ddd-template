@@ -31,7 +31,7 @@ const updatePassword = new Hono<AppEnv>().patch(
                     return c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
                 case "CURRENT_PASSWORD_MISMATCH":
                 case "NOT_FOUND":
-                    return c.json({ message: "パスワードの更新に失敗しました。" }, HTTP_STATUS.UNAUTHORIZED);
+                    return c.json({ message: "パスワードの更新に失敗しました。" }, HTTP_STATUS.BAD_REQUEST);
                 default: {
                     // 全てのエラー種別を網羅していることを型で保証する
                     error satisfies never;

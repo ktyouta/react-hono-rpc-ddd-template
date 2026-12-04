@@ -9,7 +9,7 @@ import * as schema from "../../../../infrastructure/db/schema";
 
 describe("POST /api/v1/user-login", () => {
 
-    it("パスワードが誤っている場合、401を返すこと", async () => {
+    it("パスワードが誤っている場合、400を返すこと", async () => {
         const db = drizzle(env.DB, { schema });
         const now = new Date().toISOString();
 
@@ -39,16 +39,16 @@ describe("POST /api/v1/user-login", () => {
             body: JSON.stringify({ name: loginId, password: "WrongHorse1!" }),
         });
 
-        expect(res.status).toBe(401);
+        expect(res.status).toBe(400);
     });
 
-    it("存在しないユーザー名の場合、401を返すこと", async () => {
+    it("存在しないユーザー名の場合、400を返すこと", async () => {
         const res = await SELF.fetch("http://localhost/api/v1/user-login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name: `u-${ulid()}`, password: "CorrectHorse1!" }),
         });
 
-        expect(res.status).toBe(401);
+        expect(res.status).toBe(400);
     });
 });

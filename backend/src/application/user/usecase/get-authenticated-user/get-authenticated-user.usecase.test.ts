@@ -22,14 +22,14 @@ describe("GetAuthenticatedUserUsecase", () => {
 
     const result = await usecase.execute({ userId: UserId.of(PROFILE.id) });
 
-    expect(result?.value).toEqual(PROFILE);
+    expect(result._unsafeUnwrap().value).toEqual(PROFILE);
   });
 
-  it("ユーザーが存在しない場合、undefinedを返すこと", async () => {
+  it("ユーザーが存在しない場合、NOT_FOUNDを返すこと", async () => {
     const usecase = new GetAuthenticatedUserUsecase(createRepository(undefined));
 
     const result = await usecase.execute({ userId: UserId.of(PROFILE.id) });
 
-    expect(result).toBeUndefined();
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "NOT_FOUND" });
   });
 });
