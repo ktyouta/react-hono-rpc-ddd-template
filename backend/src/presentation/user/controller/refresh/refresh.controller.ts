@@ -30,12 +30,7 @@ const refresh = new Hono<AppEnv>().post(API_ENDPOINT.REFRESH, async (c) => {
     const result = await usecase.execute({ refreshToken });
 
     if (result.isErr()) {
-        const logMessage = result.error.type === "INVALID_TOKEN"
-            ? "リフレッシュトークンが無効です"
-            : result.error.type === "USER_NOT_FOUND"
-                ? "ユーザーが見つかりません"
-                : "リフレッシュトークンの絶対期限切れ";
-        console.warn(`Refresh failed: ${logMessage}`);
+        console.warn(`Refresh failed: ${result.error.type}`);
         setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
         return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
     }
