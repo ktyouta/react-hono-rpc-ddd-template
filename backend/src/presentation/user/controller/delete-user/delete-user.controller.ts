@@ -23,13 +23,14 @@ const deleteUser = new Hono<AppEnv>().delete(
 
         const result = await usecase.execute({ userId: user.userId });
 
-        if (result.isErr()) {
-            return c.json({ message: "ユーザーが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
-        }
-
-        setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
-
-        return c.body(null, HTTP_STATUS.NO_CONTENT);
+        return result.match(
+            () => {
+                setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
+                return c.body(null, HTTP_STATUS.NO_CONTENT);
+            },
+            // エラー種別が NOT_FOUND のみのため switch で振り分けない（単一の型は never に絞り込まれず、網羅性の検査が型エラーになる）
+            () => c.json({ message: "ユーザーが見つかりません。" }, HTTP_STATUS.NOT_FOUND),
+        );
     }
 );
 

@@ -21,12 +21,11 @@ const createSample = new Hono<AppEnv>().post(
     const usecase = new CreateSampleUsecase(repository);
 
     const result = await usecase.execute({ body });
-    if (result.isErr()) {
+    return result.match(
+      (dto) => c.json({ message: "サンプルを作成しました。", data: dto.value }, HTTP_STATUS.CREATED),
       // エラー種別が INVALID_INPUT のみのため switch で振り分けない（単一の型は never に絞り込まれず、網羅性の検査が型エラーになる）
-      return c.json({ message: "入力エラー", data: result.error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
-    }
-
-    return c.json({ message: "サンプルを作成しました。", data: result.value.value }, HTTP_STATUS.CREATED);
+      (error) => c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY),
+    );
   }
 );
 

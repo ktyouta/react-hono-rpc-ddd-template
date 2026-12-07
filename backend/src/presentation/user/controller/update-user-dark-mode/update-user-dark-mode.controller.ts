@@ -23,11 +23,11 @@ const updateUserDarkMode = new Hono<AppEnv>().patch(
 
         const result = await usecase.execute({ userId: user.userId, darkMode: body.darkMode });
 
-        if (result.isErr()) {
-            return c.json({ message: "ユーザーが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
-        }
-
-        return c.json({ message: "ダークモード設定を更新しました。", data: result.value.value }, HTTP_STATUS.OK);
+        return result.match(
+            (dto) => c.json({ message: "ダークモード設定を更新しました。", data: dto.value }, HTTP_STATUS.OK),
+            // エラー種別が NOT_FOUND のみのため switch で振り分けない（単一の型は never に絞り込まれず、網羅性の検査が型エラーになる）
+            () => c.json({ message: "ユーザーが見つかりません。" }, HTTP_STATUS.NOT_FOUND),
+        );
     }
 );
 

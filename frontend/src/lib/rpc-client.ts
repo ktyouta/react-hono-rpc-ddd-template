@@ -1,7 +1,7 @@
-import { hc } from 'hono/client';
-import type { AppType } from '@backend/rpc';
 import { env } from '@/config/env';
 import { getAccessToken, handleRefresh } from '@/lib/refresh-handler';
+import type { AppType } from '@backend/rpc';
+import { hc } from 'hono/client';
 
 /**
  * 通信エラー発生時の疑似エラーレスポンスを生成する
@@ -32,14 +32,12 @@ async function fetchOrConnectionError(input: RequestInfo | URL, init: RequestIni
 async function fetchWithRefresh(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
 
   const headers = new Headers(init?.headers);
-
   const accessToken = getAccessToken();
   if (accessToken) {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
   const response = await fetchOrConnectionError(input, { ...init, headers });
-
   if (response.status !== 401) {
     return response;
   }

@@ -31,24 +31,35 @@ const verify = new Hono<AppEnv>().get(
 
         const result = await usecase.execute({ refreshToken });
 
-        if (result.isErr()) {
-            console.warn(`Verify failed: ${result.error.type}`);
-            setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
-            return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
-        }
-
-        return c.json({
-            message: "認証成功",
-            data: {
-                accessToken: result.value.value.accessToken,
-                userInfo: {
-                    id: result.value.value.user.id,
-                    name: result.value.value.user.name,
-                    birthday: result.value.value.user.birthday,
-                    darkMode: result.value.value.user.darkMode,
+        return result.match(
+            (dto) => c.json({
+                message: "認証成功",
+                data: {
+                    accessToken: dto.value.accessToken,
+                    userInfo: {
+                        id: dto.value.user.id,
+                        name: dto.value.user.name,
+                        birthday: dto.value.user.birthday,
+                        darkMode: dto.value.user.darkMode,
+                    },
                 },
+            }, HTTP_STATUS.OK),
+            (error) => {
+                console.warn(`Verify failed: ${error.type}`);
+                switch (error.type) {
+                    case "INVALID_TOKEN":
+                    case "USER_NOT_FOUND":
+                    case "EXPIRED":
+                        setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
+                        return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
+                    default: {
+                        // 全てのエラー種別を網羅していることを型で保証する
+                        error satisfies never;
+                        return c.json({ message: "サーバーエラー" }, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+                    }
+                }
             },
-        }, 200);
+        );
     }
 );
 

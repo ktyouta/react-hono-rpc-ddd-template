@@ -29,15 +29,27 @@ const refresh = new Hono<AppEnv>().post(API_ENDPOINT.REFRESH, async (c) => {
 
     const result = await usecase.execute({ refreshToken });
 
-    if (result.isErr()) {
-        console.warn(`Refresh failed: ${result.error.type}`);
-        setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
-        return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
-    }
-
-    setCookie(c, RefreshToken.COOKIE_KEY, result.value.value.refreshToken, RefreshToken.getCookieSetOption(config));
-
-    return c.json({ message: "認証成功", data: result.value.value.accessToken }, 200);
+    return result.match(
+        (dto) => {
+            setCookie(c, RefreshToken.COOKIE_KEY, dto.value.refreshToken, RefreshToken.getCookieSetOption(config));
+            return c.json({ message: "認証成功", data: dto.value.accessToken }, HTTP_STATUS.OK);
+        },
+        (error) => {
+            console.warn(`Refresh failed: ${error.type}`);
+            switch (error.type) {
+                case "INVALID_TOKEN":
+                case "USER_NOT_FOUND":
+                case "EXPIRED":
+                    setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
+                    return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
+                default: {
+                    // 全てのエラー種別を網羅していることを型で保証する
+                    error satisfies never;
+                    return c.json({ message: "サーバーエラー" }, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+                }
+            }
+        },
+    );
 });
 
 export { refresh };

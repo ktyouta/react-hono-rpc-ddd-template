@@ -20,11 +20,11 @@ const deleteSample = new Hono<AppEnv>().delete(
     const usecase = new DeleteSampleUsecase(repository);
 
     const result = await usecase.execute({ id });
-    if (result.isErr()) {
-      return c.json({ message: "サンプルが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
-    }
-
-    return c.json({ message: "サンプルを削除しました。" }, HTTP_STATUS.OK);
+    return result.match(
+      () => c.json({ message: "サンプルを削除しました。" }, HTTP_STATUS.OK),
+      // エラー種別が NOT_FOUND のみのため switch で振り分けない（単一の型は never に絞り込まれず、網羅性の検査が型エラーになる）
+      () => c.json({ message: "サンプルが見つかりません。" }, HTTP_STATUS.NOT_FOUND),
+    );
   }
 );
 

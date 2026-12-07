@@ -22,26 +22,26 @@ const createUser = new Hono<AppEnv>().post(
         const usecase = new CreateUserUsecase(repository, config, uniquenessService);
 
         const result = await usecase.execute({ body });
-        if (result.isErr()) {
-            const error = result.error;
-            switch (error.type) {
-                case "INVALID_INPUT":
-                    return c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
-                case "DUPLICATE_NAME":
-                    return c.json({ message: "既にユーザーが存在しています。" }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
-                default: {
-                    // 全てのエラー種別を網羅していることを型で保証する
-                    error satisfies never;
-                    return c.json({ message: "サーバーエラー" }, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+        return result.match(
+            (dto) => {
+                const { accessToken, refreshToken, user } = dto.value;
+                setCookie(c, RefreshToken.COOKIE_KEY, refreshToken, RefreshToken.getCookieSetOption(config));
+                return c.json({ message: "ユーザー情報の登録が完了しました。", data: { accessToken, user } }, HTTP_STATUS.CREATED);
+            },
+            (error) => {
+                switch (error.type) {
+                    case "INVALID_INPUT":
+                        return c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
+                    case "DUPLICATE_NAME":
+                        return c.json({ message: "既にユーザーが存在しています。" }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
+                    default: {
+                        // 全てのエラー種別を網羅していることを型で保証する
+                        error satisfies never;
+                        return c.json({ message: "サーバーエラー" }, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+                    }
                 }
-            }
-        }
-
-        const { accessToken, refreshToken, user } = result.value.value;
-
-        setCookie(c, RefreshToken.COOKIE_KEY, refreshToken, RefreshToken.getCookieSetOption(config));
-
-        return c.json({ message: "ユーザー情報の登録が完了しました。", data: { accessToken, user } }, HTTP_STATUS.CREATED);
+            },
+        );
     }
 );
 

@@ -20,11 +20,11 @@ const getSampleById = new Hono<AppEnv>().get(
     const usecase = new GetSampleUsecase(repository);
 
     const result = await usecase.execute({ id });
-    if (result.isErr()) {
-      return c.json({ message: "サンプルが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
-    }
-
-    return c.json({ message: "サンプルを取得しました。", data: result.value.value }, HTTP_STATUS.OK);
+    return result.match(
+      (dto) => c.json({ message: "サンプルを取得しました。", data: dto.value }, HTTP_STATUS.OK),
+      // エラー種別が NOT_FOUND のみのため switch で振り分けない（単一の型は never に絞り込まれず、網羅性の検査が型エラーになる）
+      () => c.json({ message: "サンプルが見つかりません。" }, HTTP_STATUS.NOT_FOUND),
+    );
   }
 );
 

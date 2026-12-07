@@ -28,20 +28,20 @@ export const authMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
 
     const result = await usecase.execute({ userId });
 
-    if (result.isErr()) {
-        return c.json({ message: "認証エラー" }, HTTP_STATUS.UNAUTHORIZED);
-    }
-
-    const userInfo = result.value.value;
-
-    c.set("user", {
-        userId,
-        info: {
-            id: userInfo.id,
-            name: userInfo.name,
-            birthday: userInfo.birthday,
+    return result.match(
+        async (dto) => {
+            const userInfo = dto.value;
+            c.set("user", {
+                userId,
+                info: {
+                    id: userInfo.id,
+                    name: userInfo.name,
+                    birthday: userInfo.birthday,
+                },
+            });
+            await next();
         },
-    });
-
-    await next();
+        // エラー種別が NOT_FOUND のみのため switch で振り分けない（単一の型は never に絞り込まれず、網羅性の検査が型エラーになる）
+        () => c.json({ message: "認証エラー" }, HTTP_STATUS.UNAUTHORIZED),
+    );
 };

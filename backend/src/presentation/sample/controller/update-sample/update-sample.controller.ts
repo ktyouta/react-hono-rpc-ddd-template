@@ -23,22 +23,22 @@ const updateSample = new Hono<AppEnv>().put(
     const usecase = new UpdateSampleUsecase(repository);
 
     const result = await usecase.execute({ id, body });
-    if (result.isErr()) {
-      const error = result.error;
-      switch (error.type) {
-        case "INVALID_INPUT":
-          return c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
-        case "NOT_FOUND":
-          return c.json({ message: "サンプルが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
-        default: {
-          // 全てのエラー種別を網羅していることを型で保証する
-          error satisfies never;
-          return c.json({ message: "サーバーエラー" }, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+    return result.match(
+      (dto) => c.json({ message: "サンプルを更新しました。", data: dto.value }, HTTP_STATUS.OK),
+      (error) => {
+        switch (error.type) {
+          case "INVALID_INPUT":
+            return c.json({ message: "入力エラー", data: error.errors.map((e) => ({ field: e.field, message: toInputErrorMessage(e.error) })) }, HTTP_STATUS.UNPROCESSABLE_ENTITY);
+          case "NOT_FOUND":
+            return c.json({ message: "サンプルが見つかりません。" }, HTTP_STATUS.NOT_FOUND);
+          default: {
+            // 全てのエラー種別を網羅していることを型で保証する
+            error satisfies never;
+            return c.json({ message: "サーバーエラー" }, HTTP_STATUS.INTERNAL_SERVER_ERROR);
+          }
         }
-      }
-    }
-
-    return c.json({ message: "サンプルを更新しました。", data: result.value.value }, HTTP_STATUS.OK);
+      },
+    );
   }
 );
 
