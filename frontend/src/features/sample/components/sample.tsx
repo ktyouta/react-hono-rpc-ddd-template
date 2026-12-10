@@ -29,7 +29,7 @@ export const Sample = (props: Props) => {
             </div>
             <h1>Vite + React Header message</h1>
             <div className="p-8">
-                <Button colorType="blue" sizeType="large" className="px-4 py-2" onClick={props.click}>
+                <Button variant="primary" className="px-4 py-2" onClick={props.click}>
                     count is {props.count}
                 </Button>
                 <p>

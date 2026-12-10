@@ -5,15 +5,21 @@ import { useClearSessionCache } from '@/hooks/use-clear-session-cache';
 import { updateAccessToken } from '@/stores/access-token-store';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useLoginMutation } from '../api/login';
+import { type LoginViolationType, useLoginMutation } from '../api/login';
 import { type LoginRequestType } from '../types/login-request-type';
 import { useLoginForm } from './use-login-form';
 
 
+// 画面上部に出すエラー（メッセージと、API が返した入力エラーの明細）
+export type LoginErrorType = {
+    message: string;
+    violations: LoginViolationType[];
+};
+
 export function useLogin() {
 
-    // エラーメッセージ
-    const [errMessage, setErrMessage] = useState(``);
+    // 画面上部に出すエラー（メッセージと入力エラーの明細は必ず一緒に変えるため、1つの状態にする）
+    const [error, setError] = useState<LoginErrorType | null>(null);
     // ログインユーザー情報(setter)
     const setLoginUserInfo = SetLoginUserContext.useCtx();
     // フォーム
@@ -42,17 +48,19 @@ export function useLogin() {
             appNavigate(redirectTo);
         },
         // 失敗後の処理
-        onError: (errorMessage: string) => {
-            setErrMessage(errorMessage);
+        onError: (errorMessage, errViolations) => {
+            setError({ message: errorMessage, violations: errViolations ?? [] });
             // ユーザー名は再入力の手間を省くため残し、パスワードのみクリアする
             resetField('password');
         },
     });
 
     /**
-     * ログインボタン押下
+     * ログインボタン押下（前回のログインのエラーは消す）
      */
     const clickLogin = handleSubmit((data) => {
+
+        setError(null);
 
         const name = data.name;
         const password = data.password
@@ -64,6 +72,9 @@ export function useLogin() {
 
         // ログインリクエスト呼び出し
         postMutation.mutate(body);
+    }, () => {
+        // 入力チェックで止まった場合も、前回の API のエラーは消す
+        setError(null);
     });
 
     /**
@@ -83,7 +94,7 @@ export function useLogin() {
     };
 
     return {
-        errMessage,
+        error,
         isLoading: postMutation.isPending,
         register,
         errors,

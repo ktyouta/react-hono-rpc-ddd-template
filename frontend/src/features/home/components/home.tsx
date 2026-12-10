@@ -35,7 +35,7 @@ export const Home = (props: Props) => {
             <h1>Vite + React Header message</h1>
             <h1 className="text-2xl font-bold mb-4">React + Hono RPC Template</h1>
             <div className="p-8">
-                <Button colorType="blue" sizeType="large" className="px-4 py-2" onClick={props.click}>
+                <Button variant="primary" className="px-4 py-2" onClick={props.click}>
                     count is {props.count}
                 </Button>
 
@@ -54,7 +54,7 @@ export const Home = (props: Props) => {
                             <p className="text-sm text-ink-sub">Timestamp: {props.healthTimestamp}</p>
                         </div>
                     )}
-                    <Button colorType="blue" sizeType="small" className="text-sm" onClick={props.refetchHealth}>
+                    <Button variant="primary" className="px-3 py-1 text-sm" onClick={props.refetchHealth}>
                         Refresh
                     </Button>
                 </div>

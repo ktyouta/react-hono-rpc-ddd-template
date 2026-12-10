@@ -5,7 +5,7 @@ import { useCreateYearList } from '@/hooks/use-create-year-list';
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { toast } from 'react-toastify';
-import { useUpdateUserMutation } from '../api/update-user';
+import { type UpdateUserViolationType, useUpdateUserMutation } from '../api/update-user';
 import { useUpdateUserForm } from './use-update-user.form';
 
 /**
@@ -17,12 +17,18 @@ function formatBirthday(birthday: { year: string; month: string; day: string }):
     return `${birthday.year}${month}${day}`;
 }
 
+// 画面上部に出すエラー（メッセージと、API が返した入力エラーの明細）
+export type UpdateUserErrorType = {
+    message: string;
+    violations: UpdateUserViolationType[];
+};
+
 export function useUpdateUser() {
 
     // ルーティング用
     const navigate = useNavigate();
-    // エラーメッセージ
-    const [errMessage, setErrMessage] = useState(``);
+    // 画面上部に出すエラー（メッセージと入力エラーの明細は必ず一緒に変えるため、1つの状態にする）
+    const [error, setError] = useState<UpdateUserErrorType | null>(null);
     // ログインユーザー情報
     const loginUser = LoginUserContext.useCtx();
     // ログインユーザー情報(setter)
@@ -42,20 +48,22 @@ export function useUpdateUser() {
             navigate(paths.home.path);
         },
         // 失敗後の処理
-        onError: (message: string) => {
+        onError: (message, errViolations) => {
 
             //エラーメッセージを表示
-            setErrMessage(message);
+            setError({ message, violations: errViolations ?? [] });
         },
     });
 
     /**
-     * ユーザー更新実行
+     * ユーザー更新実行（前回の更新のエラーは消す）
      */
     const handleConfirm = handleSubmit((data) => {
 
+        setError(null);
+
         if (!loginUser?.id) {
-            setErrMessage('ユーザー情報が取得できません');
+            setError({ message: 'ユーザー情報が取得できません', violations: [] });
             return;
         }
 
@@ -66,6 +74,9 @@ export function useUpdateUser() {
                 birthday: formatBirthday(data.birthday),
             },
         });
+    }, () => {
+        // 入力チェックで止まった場合も、前回の API のエラーは消す
+        setError(null);
     });
 
     /**
@@ -76,7 +87,7 @@ export function useUpdateUser() {
     }
 
     return {
-        errMessage,
+        error,
         yearCoomboList,
         back,
         isLoading: postMutation.isPending,

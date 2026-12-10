@@ -1,8 +1,9 @@
-import { ErrorAlert, LoadingOverlay, Textbox } from '@/components';
+import { Button, ErrorAlert, LoadingOverlay, Textbox } from '@/components';
 import { type FieldErrors, type UseFormRegister } from 'react-hook-form';
+import { type LoginErrorType } from '../hooks/use-login';
 
 type PropsType = {
-    errMessage: string,
+    error: LoginErrorType | null,
     isLoading: boolean,
     register: UseFormRegister<{
         name: string;
@@ -20,7 +21,7 @@ type PropsType = {
 export function Login(props: PropsType) {
 
     const {
-        errMessage,
+        error,
         isLoading,
         register,
         errors,
@@ -36,9 +37,18 @@ export function Login(props: PropsType) {
                 <h1 className="text-lg sm:text-2xl font-bold text-accent text-center mb-8 leading-snug">
                     React Hono RPC DDD Template
                 </h1>
-                {errMessage && (
+                {error && (
                     <ErrorAlert className="mb-6 text-sm sm:text-base">
-                        <p>{errMessage}</p>
+                        <p>{error.message}</p>
+                        {error.violations.length > 0 && (
+                            <ul className="mt-2 list-disc pl-5">
+                                {error.violations.map((violation) => (
+                                    <li key={`${violation.field}-${violation.message}`}>
+                                        {violation.message}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </ErrorAlert>
                 )}
                 <div className="flex flex-col gap-6">
@@ -82,13 +92,13 @@ export function Login(props: PropsType) {
                         </span>
                     </div>
                     <div className="flex flex-row gap-3 mt-4">
-                        <button
-                            type="button"
-                            className="flex-1 bg-accent hover:bg-accent-hover text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                        <Button
+                            variant="primary"
+                            className="flex-1"
                             onClick={clickLogin}
                         >
                             ログイン
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

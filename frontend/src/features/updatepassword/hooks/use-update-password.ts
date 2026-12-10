@@ -4,15 +4,21 @@ import { useAppNavigation } from '@/hooks/use-app-navigation';
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { toast } from 'react-toastify';
-import { useUpdatePasswordMutation } from '../api/update-password';
+import { type UpdatePasswordViolationType, useUpdatePasswordMutation } from '../api/update-password';
 import { useUpdatePasswordForm } from './use-update-password.form';
+
+// 画面上部に出すエラー（メッセージと、API が返した入力エラーの明細）
+export type UpdatePasswordErrorType = {
+    message: string;
+    violations: UpdatePasswordViolationType[];
+};
 
 export function useUpdatePassword() {
 
     // ルーティング用
     const navigate = useNavigate();
-    // エラーメッセージ
-    const [errMessage, setErrMessage] = useState(``);
+    // 画面上部に出すエラー（メッセージと入力エラーの明細は必ず一緒に変えるため、1つの状態にする）
+    const [error, setError] = useState<UpdatePasswordErrorType | null>(null);
     // ログインユーザー情報
     const loginUser = LoginUserContext.useCtx();
     // フォーム
@@ -25,18 +31,20 @@ export function useUpdatePassword() {
             navigate(paths.home.path);
             toast.success(res.message);
         },
-        onError: (message: string) => {
-            setErrMessage(message);
+        onError: (message, errViolations) => {
+            setError({ message, violations: errViolations ?? [] });
         },
     });
 
     /**
-     * パスワード更新実行
+     * パスワード更新実行（前回の更新のエラーは消す）
      */
     const handleConfirm = handleSubmit((data) => {
 
+        setError(null);
+
         if (!loginUser?.id) {
-            setErrMessage('ユーザー情報が取得できません');
+            setError({ message: 'ユーザー情報が取得できません', violations: [] });
             return;
         }
 
@@ -47,6 +55,9 @@ export function useUpdatePassword() {
                 confirmPassword: data.confirmPassword,
             },
         });
+    }, () => {
+        // 入力チェックで止まった場合も、前回の API のエラーは消す
+        setError(null);
     });
 
     /**
@@ -57,7 +68,7 @@ export function useUpdatePassword() {
     }
 
     return {
-        errMessage,
+        error,
         back,
         isLoading: postMutation.isPending,
         register,

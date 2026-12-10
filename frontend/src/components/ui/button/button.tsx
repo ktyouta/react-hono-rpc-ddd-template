@@ -1,41 +1,41 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
-type Color = "red" | "blue" | "green";
-type Size = "small" | "medium" | "large";
+/**
+ * ボタンの種類（見た目ではなく役割で選ぶ）
+ * - primary: 主ボタン（画面で中心となる操作）
+ * - secondary: 副ボタン（戻る・キャンセルなどの補助的な操作）
+ */
+type Variant = "primary" | "secondary";
 
-export type PropsType = Omit<ComponentPropsWithoutRef<"button">, "color"> & {
-    colorType: Color,
-    sizeType: Size,
+export type PropsType = ComponentPropsWithoutRef<"button"> & {
+    variant: Variant,
     children: ReactNode,
 };
 
-const colorClasses: Record<Color, string> = {
-    red: "bg-red-500 hover:bg-red-600",
-    blue: "bg-blue-500 hover:bg-blue-600",
-    green: "bg-green-500 hover:bg-green-600",
+const variantClasses: Record<Variant, string> = {
+    primary: "bg-accent text-white enabled:hover:bg-accent-hover",
+    secondary: "border-2 border-accent/30 bg-surface text-ink-sub enabled:hover:bg-canvas",
 };
 
-const sizeClasses: Record<Size, string> = {
-    small: "py-1 px-3 text-xs",
-    medium: "py-1.5 px-4 text-sm",
-    large: "py-2.5 px-5 text-base",
-};
-
-export const Button = ({ colorType, sizeType, children, className, ...props }: PropsType) => {
+/**
+ * ボタン（幅・高さ・余白は className で上書きできる）
+ * @param props.variant ボタンの種類
+ * @param props.className 上書きする Tailwind クラス
+ */
+export function Button({ variant, children, className, ...props }: PropsType) {
 
     return (
         <button
             type="button"
             {...props}
             className={cn(
-                colorClasses[colorType],
-                sizeClasses[sizeType],
-                "text-white rounded normal-case",
+                "rounded-lg px-4 py-3 font-medium transition-colors disabled:opacity-50",
+                variantClasses[variant],
                 className
             )}
         >
             {children}
         </button>
     );
-};
+}
