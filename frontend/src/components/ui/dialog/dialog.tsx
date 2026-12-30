@@ -70,7 +70,7 @@ export function Dialog({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? "dialog-title" : undefined}
@@ -85,7 +85,7 @@ export function Dialog({
             {/* Dialog Content */}
             <div
                 className={cn(
-                    "relative z-10 w-full mx-4 bg-surface rounded-lg shadow-xl",
+                    "relative z-10 flex max-h-full w-full flex-col overflow-hidden bg-surface rounded-lg shadow-xl",
                     sizeClasses[size],
                     contentClassName
                 )}
@@ -93,7 +93,7 @@ export function Dialog({
             >
                 {/* Header */}
                 {title && (
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-line">
+                    <div className="flex shrink-0 items-center justify-between px-4 py-3 border-b border-line">
                         <h2
                             id="dialog-title"
                             className="text-lg font-semibold text-ink"
@@ -123,8 +123,8 @@ export function Dialog({
                     </div>
                 )}
 
-                {/* Body */}
-                <div className="p-4">{children}</div>
+                {/* Body（高さの低い画面でも × を押せるよう、本文だけをスクロールさせる） */}
+                <div className="min-h-0 overflow-y-auto p-4">{children}</div>
             </div>
         </div>,
         document.body
