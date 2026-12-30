@@ -18,6 +18,10 @@ const queryClient = new QueryClient({
       retry: false,
       refetchOnWindowFocus: false,
     },
+    // オフラインの間も送信を待たせず、通信エラーとしてすぐに画面へ伝える（既定では、通信が戻るまで実行中のままになるため）
+    mutations: {
+      networkMode: 'always',
+    },
   },
 });
 
