@@ -21,15 +21,23 @@ function request(refreshToken: string | null, bindings: object = env) {
 
 describe("POST /api/v1/refresh", () => {
 
-    it("トークンが正しくユーザーが存在する場合、200を返すこと", async () => {
+    it("トークンが正しくユーザーが存在する場合、200とアクセストークン・ユーザー情報を返し、応答をキャッシュさせないこと", async () => {
         const now = new Date().toISOString();
         const userId = ulid();
-        await drizzle(env.DB, { schema }).insert(userMaster).values({ id: userId, name: `u-${userId}`, birthday: "19900101", createdAt: now, updatedAt: now });
+        await drizzle(env.DB, { schema }).insert(userMaster).values({ id: userId, name: `u-${userId}`, birthday: "19900101", darkMode: true, createdAt: now, updatedAt: now });
         const refreshToken = await RefreshToken.create(UserId.of(userId), createEnvConfig(env));
 
         const res = await request(refreshToken.value);
 
         expect(res.status).toBe(200);
+        expect(res.headers.get("Cache-Control")).toBe("no-store");
+        expect(res.headers.get("Set-Cookie")).toContain(`${RefreshToken.COOKIE_KEY}=`);
+        expect(await res.json()).toMatchObject({
+            data: {
+                accessToken: expect.any(String),
+                user: { id: userId, name: `u-${userId}`, birthday: "19900101", darkMode: true },
+            },
+        });
     });
 
     it("Cookieにトークンがない場合、401を返すこと", async () => {

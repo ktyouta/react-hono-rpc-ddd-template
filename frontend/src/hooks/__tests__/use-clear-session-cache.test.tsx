@@ -1,4 +1,4 @@
-import { verifyKeys } from "@/app/api/query-key";
+import { refreshKeys } from "@/app/api/query-key";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { type ReactNode } from "react";
@@ -23,7 +23,7 @@ describe("useClearSessionCache", () => {
         queryClient = new QueryClient();
     });
 
-    test("認証チェック以外のキャッシュが除去される", () => {
+    test("ログイン状態の復元以外のキャッシュが除去される", () => {
 
         queryClient.setQueryData(["sample", "list"], [{ id: 1 }]);
         queryClient.setQueryData(["health"], { status: "healthy" });
@@ -38,9 +38,9 @@ describe("useClearSessionCache", () => {
         expect(queryClient.getQueryData(["health"])).toBeUndefined();
     });
 
-    test("認証チェック（verify）のキャッシュは残る", () => {
+    test("ログイン状態の復元（refresh）のキャッシュは残る", () => {
 
-        queryClient.setQueryData(verifyKeys.all, { data: { userInfo: { id: "1" } } });
+        queryClient.setQueryData(refreshKeys.all, { id: "1" });
 
         const { result } = renderHook(() => useClearSessionCache(), { wrapper: createWrapper() });
 
@@ -48,6 +48,6 @@ describe("useClearSessionCache", () => {
             result.current.clearSessionCache();
         });
 
-        expect(queryClient.getQueryData(verifyKeys.all)).toEqual({ data: { userInfo: { id: "1" } } });
+        expect(queryClient.getQueryData(refreshKeys.all)).toEqual({ id: "1" });
     });
 });

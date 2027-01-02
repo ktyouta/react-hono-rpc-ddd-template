@@ -1,4 +1,4 @@
-import { type LoginUserType } from "@/app/api/verify";
+import { type LoginUserType } from "@/app/api/refresh";
 import { getDayList } from "@/utils/date-select-options";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";

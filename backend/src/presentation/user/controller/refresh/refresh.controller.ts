@@ -31,8 +31,11 @@ const refresh = new Hono<AppEnv>().post(API_ENDPOINT.REFRESH, async (c) => {
 
     return result.match(
         (dto) => {
-            setCookie(c, RefreshToken.COOKIE_KEY, dto.value.refreshToken, RefreshToken.getCookieSetOption(config));
-            return c.json({ message: "認証成功", data: dto.value.accessToken }, HTTP_STATUS.OK);
+            const { accessToken, refreshToken: newRefreshToken, user } = dto.value;
+            setCookie(c, RefreshToken.COOKIE_KEY, newRefreshToken, RefreshToken.getCookieSetOption(config));
+            // トークンを含む応答をキャッシュに残さない
+            c.header("Cache-Control", "no-store");
+            return c.json({ message: "認証成功", data: { accessToken, user } }, HTTP_STATUS.OK);
         },
         (error) => {
             console.warn(`Refresh failed: ${error.type}`);

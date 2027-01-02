@@ -248,14 +248,15 @@ const data = await res.json();
 
 ### API クライアントの使い分け
 
-フロントエンドには 2 つの API クライアントが存在する:
+フロントエンドには 3 つの API クライアントが存在する:
 
 | ファイル | 方式 | 用途 |
 |---|---|---|
 | `lib/rpc-client.ts` | Hono RPC (`hc`) | **通常の API 呼び出しはすべてこちらを使用する** |
-| `lib/api-client.ts` | Axios | リフレッシュトークンのエンドポイント呼び出し専用 |
+| `lib/refresh-client.ts` | Hono RPC (`hc`) | リフレッシュトークンのエンドポイント呼び出し専用（401 時の自動リフレッシュを行わない） |
+| `lib/api-client.ts` | Axios | ファイルアップロード専用 |
 
-`api-client.ts` が存在する理由: `rpc-client.ts` は 401 レスポンス時に `refresh-handler.ts` を呼び出してトークンをリフレッシュする。`refresh-handler.ts` が RPC クライアントを使うと循環参照になるため、リフレッシュ専用に独立した Axios インスタンスを使用している。
+`refresh-client.ts` が存在する理由: `rpc-client.ts` は 401 レスポンス時に `refresh-handler.ts` を呼び出してトークンをリフレッシュする。`refresh-handler.ts` が `rpc-client.ts` の `rpc` を使うと循環参照になるため、リフレッシュ専用に独立した RPC クライアントを使用している。
 
 **新しい API エンドポイントを追加する際は、必ず `rpc-client.ts` の `rpc` を使用すること。**
 

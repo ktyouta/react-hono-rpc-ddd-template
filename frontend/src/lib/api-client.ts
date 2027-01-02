@@ -35,7 +35,8 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const newAccessToken = await handleRefresh();
+        const refreshResult = await handleRefresh();
+        const newAccessToken = refreshResult.accessToken;
 
         originalRequest.headers = {
           ...(originalRequest.headers || {}),

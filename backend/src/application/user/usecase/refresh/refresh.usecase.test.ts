@@ -20,7 +20,7 @@ const PROFILE: UserProfile = {
   id: "01ARZ3NDEKTSV4RRFFQ69G5FAV",
   name: "testuser",
   birthday: "19900101",
-  darkMode: false,
+  darkMode: true,
 };
 
 function createRepository(profile: UserProfile | undefined) {
@@ -34,7 +34,7 @@ describe("RefreshUsecase", () => {
     vi.useRealTimers();
   });
 
-  it("トークンが正しくユーザーが存在する場合、okと新しいトークンを返すこと", async () => {
+  it("トークンが正しくユーザーが存在する場合、okと新しいトークン・プロフィールを返すこと", async () => {
     const usecase = new RefreshUsecase(createRepository(PROFILE), testConfig);
     const refreshToken = await RefreshToken.create(UserId.of(PROFILE.id), testConfig);
 
@@ -43,6 +43,7 @@ describe("RefreshUsecase", () => {
     const dto = result._unsafeUnwrap();
     expect(dto.value.accessToken).toBeTruthy();
     expect(dto.value.refreshToken).toBeTruthy();
+    expect(dto.value.user).toEqual(PROFILE);
   });
 
   it("トークンが不正な場合、INVALID_TOKENを返し、ユーザーを取得しないこと", async () => {

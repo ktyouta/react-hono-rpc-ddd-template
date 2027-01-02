@@ -1,5 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { getAccessToken, handleRefresh } from '@/lib/refresh-handler';
+import { RefreshUnauthorizedError } from '@/lib/errors';
+import { getAccessToken, handleRefresh, type RefreshResultType } from '@/lib/refresh-handler';
 
 vi.mock('@/config/env', () => ({
     env: { API_URL: 'http://localhost:8787' },
@@ -13,6 +14,11 @@ vi.mock('@/lib/refresh-handler', () => ({
 import { rpc } from './rpc-client';
 
 const CONNECTION_ERROR_MESSAGE = '通信エラーが発生しました。しばらくしてから再度お試しください。';
+
+const REFRESH_RESULT: RefreshResultType = {
+    accessToken: 'new-token',
+    user: { id: '1', name: 'test', birthday: '19900101', darkMode: false },
+};
 
 describe('rpc-client', () => {
 
@@ -49,23 +55,36 @@ describe('rpc-client', () => {
         (global.fetch as ReturnType<typeof vi.fn>)
             .mockResolvedValueOnce(new Response(JSON.stringify({ message: '認証エラー' }), { status: 401 }))
             .mockRejectedValueOnce(new TypeError('Failed to fetch'));
-        vi.mocked(handleRefresh).mockResolvedValue('new-token');
+        vi.mocked(handleRefresh).mockResolvedValue(REFRESH_RESULT);
 
-        const res = await rpc.api.v1.verify.$get();
+        const res = await rpc.api.v1.health.$get();
 
         expect(res.status).toBe(503);
         expect(await res.json()).toEqual({ message: CONNECTION_ERROR_MESSAGE });
     });
 
-    test('リフレッシュに失敗した場合、元の401レスポンスを返す', async () => {
+    test('リフレッシュトークンが無効な場合、元の401レスポンスを返す', async () => {
 
         (global.fetch as ReturnType<typeof vi.fn>)
             .mockResolvedValueOnce(new Response(JSON.stringify({ message: '認証エラー' }), { status: 401 }));
-        vi.mocked(handleRefresh).mockRejectedValue(new Error('refresh failed'));
+        vi.mocked(handleRefresh).mockRejectedValue(new RefreshUnauthorizedError());
 
-        const res = await rpc.api.v1.verify.$get();
+        const res = await rpc.api.v1.health.$get();
 
         expect(res.status).toBe(401);
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    test('通信エラー等でリフレッシュできない場合、503のエラーレスポンスを返す', async () => {
+
+        (global.fetch as ReturnType<typeof vi.fn>)
+            .mockResolvedValueOnce(new Response(JSON.stringify({ message: '認証エラー' }), { status: 401 }));
+        vi.mocked(handleRefresh).mockRejectedValue(new TypeError('Failed to fetch'));
+
+        const res = await rpc.api.v1.health.$get();
+
+        expect(res.status).toBe(503);
+        expect(await res.json()).toEqual({ message: CONNECTION_ERROR_MESSAGE });
         expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 
@@ -74,9 +93,9 @@ describe('rpc-client', () => {
         (global.fetch as ReturnType<typeof vi.fn>)
             .mockResolvedValueOnce(new Response(JSON.stringify({ message: '認証エラー' }), { status: 401 }))
             .mockResolvedValueOnce(new Response(JSON.stringify({ data: {} }), { status: 200 }));
-        vi.mocked(handleRefresh).mockResolvedValue('new-token');
+        vi.mocked(handleRefresh).mockResolvedValue(REFRESH_RESULT);
 
-        const res = await rpc.api.v1.verify.$get();
+        const res = await rpc.api.v1.health.$get();
 
         expect(res.status).toBe(200);
         expect(global.fetch).toHaveBeenCalledTimes(2);

@@ -41,7 +41,8 @@ npm run typecheck --prefix frontend
 
 ### フロントエンド（RPC クライアントの使用確認）
 - `fetch` / `axios` を直接使用していないか
-  - 例外: `lib/api-client.ts`（リフレッシュトークン専用）
+  - 例外: `lib/api-client.ts`（ファイルアップロード専用）
+  - リフレッシュトークンのエンドポイントは `lib/refresh-client.ts` の `refreshClient` を使う
 - RPC クライアントは `lib/rpc-client.ts` の `rpc` を使っているか
 - RPC レスポンスに `as` による型アサーションを使っていないか
   - `InferResponseType<typeof rpc.xxx.$get>` を使うべき

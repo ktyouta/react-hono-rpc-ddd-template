@@ -5,11 +5,12 @@ import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
+import { refreshKeys } from '../api/query-key';
 import { AppErrorBoundary } from './app-error-boundary';
 import { LoginUserProvider } from './login-user-provider';
 import { AppRouter } from './router';
+import { SessionLoader } from './session-loader';
 import { ThemeProvider } from './theme-provider';
-import { VerifyApp } from './verify-app';
 
 //React-Query用
 const queryClient = new QueryClient({
@@ -32,35 +33,36 @@ export function App() {
       <BrowserRouter>
         <ErrorBoundary
           FallbackComponent={Errors}
+          onReset={() => queryClient.removeQueries({ queryKey: refreshKeys.all })}
         >
-          <AppErrorBoundary>
-            <Suspense
-              fallback={<InitialLoading />}
+          <Suspense
+            fallback={<InitialLoading />}
+          >
+            <QueryClientProvider
+              client={queryClient}
             >
-              <QueryClientProvider
-                client={queryClient}
-              >
-                <ToastContainer
-                  position="top-center"
-                  autoClose={3000}
-                />
-                <VerifyApp>
-                  {({ user }) => (
-                    <LoginUserProvider
-                      loginUser={user}
-                    >
+              <ToastContainer
+                position="top-center"
+                autoClose={3000}
+              />
+              <SessionLoader>
+                {({ user }) => (
+                  <LoginUserProvider
+                    loginUser={user}
+                  >
+                    <AppErrorBoundary>
                       <AppRouter />
-                    </LoginUserProvider>
-                  )}
-                </VerifyApp>
-                {/* React-query devtool */}
-                <ReactQueryDevtools
-                  initialIsOpen={false}
-                  buttonPosition='bottom-left'
-                />
-              </QueryClientProvider>
-            </Suspense>
-          </AppErrorBoundary>
+                    </AppErrorBoundary>
+                  </LoginUserProvider>
+                )}
+              </SessionLoader>
+              {/* React-query devtool */}
+              <ReactQueryDevtools
+                initialIsOpen={false}
+                buttonPosition='bottom-left'
+              />
+            </QueryClientProvider>
+          </Suspense>
         </ErrorBoundary>
       </BrowserRouter>
     </ThemeProvider>

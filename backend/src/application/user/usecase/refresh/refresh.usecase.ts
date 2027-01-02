@@ -25,7 +25,7 @@ export class RefreshUsecase {
   /**
    * アクセストークンとリフレッシュトークンを再発行する
    * @param refreshToken リフレッシュトークン
-   * @returns 成功時は新しいトークンの DTO。
+   * @returns 成功時は新しいトークンとプロフィールの DTO。
    * トークンが不正・有効期限切れの場合は INVALID_TOKEN（DB は問い合わせない）。
    * ユーザーが存在しない（削除済みを含む）場合は USER_NOT_FOUND。ログインからの絶対期限を過ぎている場合は EXPIRED
    */
@@ -50,6 +50,6 @@ export class RefreshUsecase {
     const newRefreshToken = await refreshToken.refresh();
     const accessToken = await AccessToken.create(userId, this.config);
 
-    return ok(new RefreshResultDto(accessToken, newRefreshToken));
+    return ok(new RefreshResultDto(accessToken, newRefreshToken, userInfo));
   }
 }

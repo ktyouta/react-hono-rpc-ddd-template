@@ -30,6 +30,8 @@ describe("POST /api/v1/user", () => {
         });
 
         expect(res.status).toBe(201);
+        // トークンを含む応答をキャッシュさせない
+        expect(res.headers.get("Cache-Control")).toBe("no-store");
 
         const activeUsers = await db.select().from(userMaster).where(and(eq(userMaster.name, name), eq(userMaster.deleteFlg, false)));
         const activeLogins = await db.select().from(userLoginMaster).where(and(eq(userLoginMaster.loginId, name), eq(userLoginMaster.deleteFlg, false)));

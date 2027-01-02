@@ -26,6 +26,8 @@ const createUser = new Hono<AppEnv>().post(
             (dto) => {
                 const { accessToken, refreshToken, user } = dto.value;
                 setCookie(c, RefreshToken.COOKIE_KEY, refreshToken, RefreshToken.getCookieSetOption(config));
+                // トークンを含む応答をキャッシュに残さない
+                c.header("Cache-Control", "no-store");
                 return c.json({ message: "ユーザー情報の登録が完了しました。", data: { accessToken, user } }, HTTP_STATUS.CREATED);
             },
             (error) => {

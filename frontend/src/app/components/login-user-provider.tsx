@@ -3,7 +3,7 @@ import { registerResetLogin } from "@/stores/access-token-store";
 import { createCtx } from "@/utils/create-ctx";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { type LoginUserType } from "../api/verify";
+import { type LoginUserType } from "../api/refresh";
 import { SetThemeContext } from "./theme-provider";
 
 // ログインユーザー情報

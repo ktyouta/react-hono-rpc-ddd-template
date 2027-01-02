@@ -143,8 +143,9 @@ React + Hono + RPC を用いたフロントエンド・バックエンド統合�
 ### API クライアントの使い分け
 
 * 通常の API 呼び出しは `lib/rpc-client.ts` の `rpc` を使用する
-* `lib/api-client.ts`（Axios）はリフレッシュトークンのエンドポイント専用
+* `lib/refresh-client.ts` の `refreshClient` はリフレッシュトークンのエンドポイント専用（401 時の自動リフレッシュを行わない RPC クライアント）
   * `rpc-client.ts` → `refresh-handler.ts` → `rpc-client.ts` の循環参照を避けるため
+* `lib/api-client.ts`（Axios）はファイルアップロード専用
 * 新しい API エンドポイントを追加する際は `rpc` を使うこと
 
 ### sample 機能

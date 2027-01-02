@@ -1,5 +1,3 @@
-import { type LoginUserType } from '@/app/api/verify';
-import { type ThemeType } from '@/app/components/theme-provider';
 import { Footer } from '@/components';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -7,14 +5,19 @@ import { HiBars3, HiOutlineArrowLeftOnRectangle, HiOutlineMoon, HiOutlineSun, Hi
 import { IoTriangle } from 'react-icons/io5';
 import { NavLink } from 'react-router-dom';
 
+// 表示に必要なユーザー情報
+type DashboardUserType = {
+    name: string;
+};
+
 type PropsType = {
     children: ReactNode;
-    loginUser: LoginUserType;
+    loginUser: DashboardUserType;
     moveHome: () => void;
     moveUserInfoUpdate(): void;
     movePasswordUpdate(): void;
     logout(): void;
-    theme: ThemeType;
+    theme: 'light' | 'dark';
     toggleTheme(): void;
     navItems: {
         to: string;

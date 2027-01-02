@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getAccessToken } from "@/lib/refresh-handler";
 import { updateAccessToken } from "@/stores/access-token-store";
-import type { LoginUserType } from "../api/verify";
+import type { LoginUserType } from "../api/refresh";
 import { LoginUserProvider } from "./login-user-provider";
 import { AppRouter } from "./router";
 import { ThemeProvider } from "./theme-provider";

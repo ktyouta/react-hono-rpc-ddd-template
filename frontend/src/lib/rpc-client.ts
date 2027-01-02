@@ -1,5 +1,6 @@
 import { env } from '@/config/env';
-import { getAccessToken, handleRefresh } from '@/lib/refresh-handler';
+import { RefreshUnauthorizedError } from '@/lib/errors';
+import { getAccessToken, handleRefresh, type RefreshResultType } from '@/lib/refresh-handler';
 import type { AppType } from '@backend/rpc';
 import { hc } from 'hono/client';
 
@@ -43,14 +44,19 @@ async function fetchWithRefresh(input: RequestInfo | URL, init?: RequestInit): P
   }
 
   // 401: リフレッシュ後にリトライ
-  let newAccessToken: string;
+  let refreshResult: RefreshResultType;
   try {
-    newAccessToken = await handleRefresh();
-  } catch {
-    // リフレッシュ失敗時は元の401レスポンスを返す
-    return response;
+    refreshResult = await handleRefresh();
+  } catch (err) {
+    // リフレッシュトークンが無効な場合は、元の401レスポンスを返す
+    if (err instanceof RefreshUnauthorizedError) {
+      return response;
+    }
+    // 通信エラー等でリフレッシュできなかった場合は、認証エラーではなく通信エラーとして返す
+    return createConnectionErrorResponse();
   }
 
+  const newAccessToken = refreshResult.accessToken;
   headers.set('Authorization', `Bearer ${newAccessToken}`);
   return fetchOrConnectionError(input, { ...init, headers });
 }
