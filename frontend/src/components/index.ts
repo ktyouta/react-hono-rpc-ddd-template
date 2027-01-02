@@ -1,3 +1,4 @@
+export { ConnectionErrorScreen } from './pages/connection-error/connection-error-screen';
 export { Errors } from './pages/errors/errors';
 export { InitialLoading } from './pages/initial-loading/initial-loading';
 export { Loading } from './pages/loading/loading';

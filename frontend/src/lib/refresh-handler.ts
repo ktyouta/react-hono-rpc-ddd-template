@@ -1,4 +1,4 @@
-import { RefreshUnauthorizedError } from '@/lib/errors';
+import { ConnectionError, RefreshUnauthorizedError } from '@/lib/errors';
 import { refreshClient } from '@/lib/refresh-client';
 import { accessTokenRef, resetAccessToken, resetLogin, updateAccessToken } from '@/stores/access-token-store';
 import type { InferResponseType } from 'hono/client';
@@ -45,13 +45,27 @@ function rejectQueue(error: unknown): void {
 }
 
 /**
+ * リフレッシュ API にリクエストを送る
+ * @returns レスポンス（エラーのステータスを含む）
+ * @throws {ConnectionError} サーバーに接続できない場合
+ */
+async function sendRefreshRequest() {
+  try {
+    return await endpoint();
+  } catch {
+    throw new ConnectionError();
+  }
+}
+
+/**
  * リフレッシュ API を呼び出す
  * @returns リフレッシュ結果
  * @throws {RefreshUnauthorizedError} リフレッシュトークンが無効な場合（401）
- * @throws {Error} 通信エラー・サーバーエラーの場合
+ * @throws {ConnectionError} サーバーに接続できない場合
+ * @throws {Error} サーバーエラーの場合
  */
 async function requestRefresh(): Promise<RefreshResultType> {
-  const res = await endpoint();
+  const res = await sendRefreshRequest();
 
   if (!res.ok) {
     if (res.status === 401) {
@@ -69,7 +83,8 @@ async function requestRefresh(): Promise<RefreshResultType> {
  * 同時に複数のリフレッシュが走らないようキューイングで制御する
  * @returns リフレッシュ結果
  * @throws {RefreshUnauthorizedError} リフレッシュトークンが無効な場合（ログイン情報を消し、ログイン画面に遷移する）
- * @throws {Error} 通信エラー・サーバーエラーの場合（ログイン情報は残す）
+ * @throws {ConnectionError} サーバーに接続できない場合（ログイン情報は残す）
+ * @throws {Error} サーバーエラーの場合（ログイン情報は残す）
  */
 export async function handleRefresh(): Promise<RefreshResultType> {
   if (isRefreshing) {

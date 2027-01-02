@@ -14,3 +14,13 @@ export class RefreshUnauthorizedError extends Error {
         super(`Refresh Unauthorized`);
     }
 }
+
+/**
+ * サーバーに接続できない（オフライン・サーバー停止など）ことを表すエラー
+ */
+export class ConnectionError extends Error {
+
+    constructor() {
+        super(`Connection Error`);
+    }
+}

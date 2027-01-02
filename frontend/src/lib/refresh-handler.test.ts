@@ -1,4 +1,4 @@
-import { RefreshUnauthorizedError } from '@/lib/errors';
+import { ConnectionError, RefreshUnauthorizedError } from '@/lib/errors';
 import { registerResetLogin, resetAccessToken, updateAccessToken } from '@/stores/access-token-store';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getAccessToken, handleRefresh, type RefreshResultType } from './refresh-handler';
@@ -57,11 +57,11 @@ describe('handleRefresh', () => {
         expect(moveLogin).toHaveBeenCalledTimes(1);
     });
 
-    test('通信エラーの場合、ログイン情報を残す', async () => {
+    test('通信エラーの場合、ログイン情報を残し、ConnectionErrorを投げる', async () => {
 
         fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
-        await expect(handleRefresh()).rejects.toThrow('Failed to fetch');
+        await expect(handleRefresh()).rejects.toBeInstanceOf(ConnectionError);
 
         expect(getAccessToken()).toBe('old-token');
         expect(resetUser).not.toHaveBeenCalled();

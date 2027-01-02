@@ -1,4 +1,5 @@
-import { Errors, InitialLoading } from '@/components';
+import { ConnectionErrorScreen, Errors, InitialLoading } from '@/components';
+import { ConnectionError } from '@/lib/errors';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Suspense } from 'react';
@@ -32,7 +33,12 @@ export function App() {
     <ThemeProvider>
       <BrowserRouter>
         <ErrorBoundary
-          FallbackComponent={Errors}
+          fallbackRender={({ error, resetErrorBoundary }) => {
+            if (error instanceof ConnectionError) {
+              return <ConnectionErrorScreen onRetry={resetErrorBoundary} />;
+            }
+            return <Errors />;
+          }}
           onReset={() => queryClient.removeQueries({ queryKey: refreshKeys.all })}
         >
           <Suspense

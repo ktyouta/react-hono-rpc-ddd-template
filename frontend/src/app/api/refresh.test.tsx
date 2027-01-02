@@ -1,8 +1,9 @@
-import { RefreshUnauthorizedError } from "@/lib/errors";
+import { ConnectionError, RefreshUnauthorizedError } from "@/lib/errors";
 import { handleRefresh, type RefreshResultType } from "@/lib/refresh-handler";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { type ReactNode, Suspense } from "react";
+import { ErrorBoundary } from "react-error-boundary";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { useRefresh } from "./refresh";
 
@@ -18,25 +19,30 @@ const REFRESH_RESULT: RefreshResultType = {
 describe("useRefresh", () => {
 
     let queryClient: QueryClient;
+    const onError = vi.fn();
 
     function Wrapper({ children }: { children: ReactNode }) {
         return (
             <QueryClientProvider client={queryClient}>
-                <Suspense fallback={null}>
-                    {children}
-                </Suspense>
+                <ErrorBoundary fallback={null} onError={onError}>
+                    <Suspense fallback={null}>
+                        {children}
+                    </Suspense>
+                </ErrorBoundary>
             </QueryClientProvider>
         );
     }
 
     beforeEach(() => {
         vi.mocked(handleRefresh).mockReset();
+        onError.mockReset();
         queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     });
 
     afterEach(() => {
         onlineManager.setOnline(true);
         vi.useRealTimers();
+        vi.restoreAllMocks();
     });
 
     test("成功した場合、アクセストークンを含まないユーザー情報を返す", async () => {
@@ -48,16 +54,40 @@ describe("useRefresh", () => {
         await waitFor(() => expect(result.current?.data).toEqual(REFRESH_RESULT.user));
     });
 
-    test.each([
-        ["リフレッシュトークンが無効な場合", new RefreshUnauthorizedError()],
-        ["通信エラーの場合", new TypeError("Failed to fetch")],
-    ])("%s、nullを返す", async (_, error) => {
+    test("リフレッシュトークンが無効な場合、nullを返す", async () => {
 
-        vi.mocked(handleRefresh).mockRejectedValue(error);
+        vi.mocked(handleRefresh).mockRejectedValue(new RefreshUnauthorizedError());
 
         const { result } = renderHook(() => useRefresh(), { wrapper: Wrapper });
 
         await waitFor(() => expect(result.current?.data).toBeNull());
+        expect(onError).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        ["通信エラーの場合", new ConnectionError()],
+        ["サーバーエラーの場合", new Error("トークンの更新に失敗しました。")],
+    ])("%s、エラーをそのまま投げる", async (_, error) => {
+
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        vi.mocked(handleRefresh).mockRejectedValue(error);
+
+        renderHook(() => useRefresh(), { wrapper: Wrapper });
+
+        await waitFor(() => expect(onError).toHaveBeenCalled());
+        expect(onError.mock.calls[0][0]).toBe(error);
+    });
+
+    test("オフラインで起動した場合も、通信の復帰を待たずに実行する", async () => {
+
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        onlineManager.setOnline(false);
+        vi.mocked(handleRefresh).mockRejectedValue(new ConnectionError());
+
+        renderHook(() => useRefresh(), { wrapper: Wrapper });
+
+        await waitFor(() => expect(onError).toHaveBeenCalled());
+        expect(handleRefresh).toHaveBeenCalledTimes(1);
     });
 
     test("時間が経ってから通信が復帰しても、再実行しない", async () => {
