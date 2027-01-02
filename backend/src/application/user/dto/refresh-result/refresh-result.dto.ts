@@ -1,8 +1,7 @@
-import type { AccessToken, RefreshToken, UserProfile } from "../../../../domain/user";
+import type { AccessToken, UserProfile } from "../../../../domain/user";
 
 export type RefreshResultType = {
   accessToken: string;
-  refreshToken: string;
   user: {
     id: string;
     name: string;
@@ -19,13 +18,11 @@ export class RefreshResultDto {
 
   /**
    * @param accessToken 発行したアクセストークン
-   * @param refreshToken 再発行したリフレッシュトークン
    * @param userInfo 認証済みユーザーのプロフィール
    */
-  constructor(accessToken: AccessToken, refreshToken: RefreshToken, userInfo: UserProfile) {
+  constructor(accessToken: AccessToken, userInfo: UserProfile) {
     this._value = {
       accessToken: accessToken.token,
-      refreshToken: refreshToken.value,
       user: {
         id: userInfo.id,
         name: userInfo.name,

@@ -31,8 +31,7 @@ const refresh = new Hono<AppEnv>().post(API_ENDPOINT.REFRESH, async (c) => {
 
     return result.match(
         (dto) => {
-            const { accessToken, refreshToken: newRefreshToken, user } = dto.value;
-            setCookie(c, RefreshToken.COOKIE_KEY, newRefreshToken, RefreshToken.getCookieSetOption(config));
+            const { accessToken, user } = dto.value;
             // トークンを含む応答をキャッシュに残さない
             c.header("Cache-Control", "no-store");
             return c.json({ message: "認証成功", data: { accessToken, user } }, HTTP_STATUS.OK);
@@ -42,7 +41,6 @@ const refresh = new Hono<AppEnv>().post(API_ENDPOINT.REFRESH, async (c) => {
             switch (error.type) {
                 case "INVALID_TOKEN":
                 case "USER_NOT_FOUND":
-                case "EXPIRED":
                     setCookie(c, RefreshToken.COOKIE_KEY, "", RefreshToken.getCookieClearOption(config));
                     return c.json({ message: "認証失敗" }, HTTP_STATUS.UNAUTHORIZED);
                 default: {

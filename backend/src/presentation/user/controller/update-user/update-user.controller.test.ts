@@ -42,8 +42,8 @@ describe("PATCH /api/v1/user", () => {
         });
 
         expect(res.status).toBe(200);
-        // リフレッシュトークンを Cookie で返すため、応答をキャッシュさせない
-        expect(res.headers.get("Cache-Control")).toBe("no-store");
+        // ユーザー情報の更新でログインの期限が延びないよう、リフレッシュトークンを発行しない
+        expect(res.headers.get("Set-Cookie")).toBeNull();
 
         const [authenticatedUserRow] = await db.select().from(userMaster).where(eq(userMaster.id, authenticatedUserId));
         const [otherUserRow] = await db.select().from(userMaster).where(eq(userMaster.id, otherUserId));

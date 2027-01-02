@@ -1,6 +1,5 @@
 import { err, ok, Result } from "neverthrow";
-import type { EnvConfig } from "../../../../config";
-import { RefreshToken, UserBirthday, UserName, type UserBirthdayError, type UserNameError } from "../../../../domain/user";
+import { UserBirthday, UserName, type UserBirthdayError, type UserNameError } from "../../../../domain/user";
 import type { UserId } from "../../../../domain/shared";
 import type { IUpdateUserRepository, UserNameUniquenessDomainService } from "../../../../domain/user";
 import { UpdateUserResultDto } from "../../dto";
@@ -29,7 +28,6 @@ type PropsType = {
 export class UpdateUserUsecase {
   constructor(
     private readonly repository: IUpdateUserRepository,
-    private readonly config: EnvConfig,
     private readonly uniquenessService: UserNameUniquenessDomainService,
   ) { }
 
@@ -38,7 +36,7 @@ export class UpdateUserUsecase {
    * @param userId 更新対象のユーザーID
    * @param name ユーザー名
    * @param birthday 生年月日（yyyyMMdd）
-   * @returns 成功時は更新後のユーザーとリフレッシュトークンの DTO。
+   * @returns 成功時は更新後のユーザーの DTO。
    * 入力値が制約を満たさない（違反はすべて返し、DB は問い合わせない）・ユーザー名が重複している・ユーザーが存在しない場合はエラー
    */
   async execute({ userId, name, birthday }: PropsType): Promise<Result<UpdateUserResultDto, UpdateUserError>> {
@@ -70,8 +68,6 @@ export class UpdateUserUsecase {
       return err({ type: "NOT_FOUND" });
     }
 
-    const refreshToken = await RefreshToken.create(userId, this.config);
-
-    return ok(new UpdateUserResultDto(user, refreshToken));
+    return ok(new UpdateUserResultDto(user));
   }
 }

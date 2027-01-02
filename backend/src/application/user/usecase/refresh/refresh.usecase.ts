@@ -6,8 +6,7 @@ import { RefreshResultDto } from "../../dto";
 
 export type RefreshError =
   | { type: "INVALID_TOKEN" }
-  | { type: "USER_NOT_FOUND" }
-  | { type: "EXPIRED" };
+  | { type: "USER_NOT_FOUND" };
 
 type PropsType = {
   refreshToken: RefreshToken;
@@ -23,11 +22,11 @@ export class RefreshUsecase {
   ) { }
 
   /**
-   * アクセストークンとリフレッシュトークンを再発行する
+   * リフレッシュトークンを検証し、新しいアクセストークンを発行する（リフレッシュトークンは再発行しない）
    * @param refreshToken リフレッシュトークン
-   * @returns 成功時は新しいトークンとプロフィールの DTO。
+   * @returns 成功時は新しいアクセストークンとプロフィールの DTO。
    * トークンが不正・有効期限切れの場合は INVALID_TOKEN（DB は問い合わせない）。
-   * ユーザーが存在しない（削除済みを含む）場合は USER_NOT_FOUND。ログインからの絶対期限を過ぎている場合は EXPIRED
+   * ユーザーが存在しない（削除済みを含む）場合は USER_NOT_FOUND
    */
   async execute({ refreshToken }: PropsType): Promise<Result<RefreshResultDto, RefreshError>> {
     let userId;
@@ -42,14 +41,8 @@ export class RefreshUsecase {
       return err({ type: "USER_NOT_FOUND" });
     }
 
-    const isExpired = await refreshToken.isAbsoluteExpired();
-    if (isExpired) {
-      return err({ type: "EXPIRED" });
-    }
-
-    const newRefreshToken = await refreshToken.refresh();
     const accessToken = await AccessToken.create(userId, this.config);
 
-    return ok(new RefreshResultDto(accessToken, newRefreshToken, userInfo));
+    return ok(new RefreshResultDto(accessToken, userInfo));
   }
 }

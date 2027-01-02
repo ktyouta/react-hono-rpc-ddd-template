@@ -3,18 +3,6 @@ import { UpdateUserUsecase } from "..";
 import { LoginCredentialId, LoginId, UserAggregate, UserBirthday, UserNameUniquenessDomainService, UserPassword, UserSalt } from "../../../../domain/user";
 import { UserId, UserName } from "../../../../domain";
 import type { IUpdateUserRepository, IUserNameUniquenessRepository } from "../../../../domain/user";
-import type { EnvConfig } from "../../../../config";
-
-const testConfig: EnvConfig = {
-  accessTokenJwtKey: "test-jwt-secret-key-for-access-token",
-  accessTokenExpires: "15m",
-  refreshTokenJwtKey: "test-jwt-secret-key-for-refresh-token",
-  refreshTokenExpires: "7d",
-  pepper: "test-pepper",
-  corsOrigin: ["http://localhost:5173"],
-  isProduction: false,
-  allowUserOperation: true,
-};
 
 const USER_ID = "01ARZ3NDEKTSV4RRFFQ69G5FAV";
 
@@ -41,13 +29,13 @@ function createUsecase(duplicated: boolean, user: UserAggregate | null, updated 
     findUser: vi.fn<IUserNameUniquenessRepository["findUser"]>().mockResolvedValue(duplicated ? [{ id: "01HZZZZZZZZZZZZZZZZZZZZZZZ" }] : []),
   } satisfies IUserNameUniquenessRepository;
 
-  const usecase = new UpdateUserUsecase(repository, testConfig, new UserNameUniquenessDomainService(uniquenessRepository));
+  const usecase = new UpdateUserUsecase(repository, new UserNameUniquenessDomainService(uniquenessRepository));
 
   return { usecase, repository, uniquenessRepository };
 }
 
 describe("UpdateUserUsecase", () => {
-  it("名前が重複しておらずユーザーが存在する場合、更新後のユーザー・リフレッシュトークンを返すこと", async () => {
+  it("名前が重複しておらずユーザーが存在する場合、更新後のユーザーを返すこと", async () => {
     const { usecase } = createUsecase(false, createUser(true));
 
     const result = await usecase.execute({ userId: UserId.of(USER_ID), name: "renamed", birthday: "20000101" });
@@ -56,7 +44,6 @@ describe("UpdateUserUsecase", () => {
     expect(dto.value.user.name).toBe("renamed");
     expect(dto.value.user.birthday).toBe("20000101");
     expect(dto.value.user.darkMode).toBe(true);
-    expect(dto.value.refreshToken).toBeTruthy();
   });
 
   it("名前が重複している場合、DUPLICATE_NAME を返し、更新しないこと", async () => {

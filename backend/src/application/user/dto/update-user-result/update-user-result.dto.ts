@@ -1,7 +1,6 @@
-import type { RefreshToken, UserAggregate } from "../../../../domain/user";
+import type { UserAggregate } from "../../../../domain/user";
 
 export type UpdateUserResultType = {
-  refreshToken: string;
   user: {
     id: string;
     name: string;
@@ -18,11 +17,9 @@ export class UpdateUserResultDto {
 
   /**
    * @param user 更新後のユーザー
-   * @param refreshToken 再発行したリフレッシュトークン
    */
-  constructor(user: UserAggregate, refreshToken: RefreshToken) {
+  constructor(user: UserAggregate) {
     this._value = {
-      refreshToken: refreshToken.value,
       user: {
         id: user.id.value,
         name: user.name.value,

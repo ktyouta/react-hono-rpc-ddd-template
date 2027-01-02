@@ -59,38 +59,6 @@ describe("RefreshToken", () => {
     });
   });
 
-  describe("isAbsoluteExpired", () => {
-    it("期限内の場合にfalseを返すこと", async () => {
-      const userId = UserId.of("01ARZ3NDEKTSV4RRFFQ69G5FAV");
-      const refreshToken = await RefreshToken.create(userId, testConfig);
-
-      const isExpired = await refreshToken.isAbsoluteExpired();
-      expect(isExpired).toBe(false);
-    });
-  });
-
-  describe("refresh", () => {
-    it("新しいトークンを生成できること", async () => {
-      const userId = UserId.of("01ARZ3NDEKTSV4RRFFQ69G5FAV");
-      const originalToken = await RefreshToken.create(userId, testConfig);
-
-      const newToken = await originalToken.refresh();
-
-      expect(newToken.value).toBeDefined();
-      expect(newToken.value.split(".")).toHaveLength(3);
-    });
-
-    it("refresh後もユーザーIDが保持されること", async () => {
-      const userId = UserId.of("01HZXK3P7Q9M2N4R6S8T0V1W3Y");
-      const originalToken = await RefreshToken.create(userId, testConfig);
-
-      const newToken = await originalToken.refresh();
-      const extractedUserId = await newToken.getPayload();
-
-      expect(extractedUserId.value).toBe("01HZXK3P7Q9M2N4R6S8T0V1W3Y");
-    });
-  });
-
   describe("COOKIE_KEY", () => {
     it("Cookie名が正しいこと", () => {
       expect(RefreshToken.COOKIE_KEY).toBe("refresh_token");

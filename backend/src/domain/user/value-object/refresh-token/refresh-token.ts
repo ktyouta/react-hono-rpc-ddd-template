@@ -105,40 +105,11 @@ export class RefreshToken {
             sub: id,
             iat: now,
             exp: now + expiresSec,
-            sessionStartedAt: now,
         };
 
         const token = await sign(payload, jwtKey);
 
         return new RefreshToken(token, config);
-    }
-
-    /**
-     * トークン再発行
-     */
-    async refresh() {
-
-        const jwtKey = this._config.refreshTokenJwtKey;
-        const expires = this._config.refreshTokenExpires;
-        const decoded = await this.verify();
-
-        const now = Math.floor(Date.now() / 1000);
-        const expiresSec = parseDuration(expires) / 1000;
-
-        if (!decoded.sub || !decoded.iat) {
-            throw Error(`Claimの設定が不足しています。`);
-        }
-
-        const payload = {
-            sub: decoded.sub,
-            iat: decoded.iat,
-            exp: now + expiresSec,
-            sessionStartedAt: now,
-        };
-
-        const token = await sign(payload, jwtKey);
-
-        return new RefreshToken(token, this._config);
     }
 
     /**
@@ -176,24 +147,6 @@ export class RefreshToken {
         }
 
         return UserId.of(decode.sub);
-    }
-
-    /**
-     * 絶対期限チェック
-     */
-    async isAbsoluteExpired() {
-
-        const expires = this._config.refreshTokenExpires;
-        const decode = await this.verify();
-
-        if (typeof decode.iat !== 'number') {
-            throw new Error(`iatが設定されていません。`);
-        }
-
-        const nowMs = Date.now();
-        const iatMs = decode.iat * 1000;
-
-        return nowMs - iatMs > parseDuration(expires);
     }
 
     get value() {

@@ -34,7 +34,7 @@ describe("RefreshUsecase", () => {
     vi.useRealTimers();
   });
 
-  it("トークンが正しくユーザーが存在する場合、okと新しいトークン・プロフィールを返すこと", async () => {
+  it("トークンが正しくユーザーが存在する場合、okと新しいアクセストークン・プロフィールを返すこと", async () => {
     const usecase = new RefreshUsecase(createRepository(PROFILE), testConfig);
     const refreshToken = await RefreshToken.create(UserId.of(PROFILE.id), testConfig);
 
@@ -42,7 +42,6 @@ describe("RefreshUsecase", () => {
 
     const dto = result._unsafeUnwrap();
     expect(dto.value.accessToken).toBeTruthy();
-    expect(dto.value.refreshToken).toBeTruthy();
     expect(dto.value.user).toEqual(PROFILE);
   });
 
@@ -66,20 +65,19 @@ describe("RefreshUsecase", () => {
     expect(result._unsafeUnwrapErr()).toEqual({ type: "USER_NOT_FOUND" });
   });
 
-  it("ログインから7日を過ぎている場合、EXPIREDを返すこと", async () => {
+  it("ログインから7日を過ぎている場合、INVALID_TOKENを返し、ユーザーを取得しないこと", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const usecase = new RefreshUsecase(createRepository(PROFILE), testConfig);
+    const repository = createRepository(PROFILE);
+    const usecase = new RefreshUsecase(repository, testConfig);
 
     vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
-    const loginToken = await RefreshToken.create(UserId.of(PROFILE.id), testConfig);
-    // ログインから6日後に更新し、トークン自体の有効期限を延ばす
-    vi.setSystemTime(new Date("2026-01-07T00:00:00Z"));
-    const refreshedToken = await loginToken.refresh();
-    // ログインから8日後（トークン自体の有効期限内だが、ログインから7日を過ぎている）
+    const refreshToken = await RefreshToken.create(UserId.of(PROFILE.id), testConfig);
+    // ログインから8日後
     vi.setSystemTime(new Date("2026-01-09T00:00:00Z"));
 
-    const result = await usecase.execute({ refreshToken: refreshedToken });
+    const result = await usecase.execute({ refreshToken });
 
-    expect(result._unsafeUnwrapErr()).toEqual({ type: "EXPIRED" });
+    expect(result._unsafeUnwrapErr()).toEqual({ type: "INVALID_TOKEN" });
+    expect(repository.findUserProfile).not.toHaveBeenCalled();
   });
 });
