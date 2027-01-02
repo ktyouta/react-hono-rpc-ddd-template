@@ -1,6 +1,7 @@
 import { paths } from "@/config/paths";
 import { MdHome, MdReportProblem } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { IconTextButton } from "../../ui/icon-text-button/icon-text-button";
 
 export function NotFound() {
 
@@ -8,26 +9,24 @@ export function NotFound() {
     const navigate = useNavigate();
 
     return (
-        <div className="h-screen flex flex-col justify-center items-center text-center gap-2">
-            <MdReportProblem className="text-[72px] text-ink-sub" />
-            <h3 className="text-3xl font-bold">
-                404
-            </h3>
-            <p className="text-ink-sub">
-                お探しのページは存在しないか、移動しました。
-            </p>
-            <div className="h-[13%] flex justify-center items-center gap-1 text-accent">
-                <MdHome className="text-2xl" />
-                <button
-                    type="button"
-                    onClick={() => {
-                        navigate(`${paths.home.path}`);
-                    }}
-                    className="cursor-pointer underline text-xl hover:opacity-80"
-                >
-                    ホームに戻る
-                </button>
+        <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-6 px-4 py-8 text-center">
+            <div className="flex flex-col items-center gap-2">
+                <MdReportProblem className="text-[40px] text-ink-sub" />
+                <h3 className="text-xl font-bold">
+                    404
+                </h3>
+                <p>
+                    お探しのページは存在しないか、移動しました。
+                </p>
             </div>
+            <IconTextButton
+                icon={MdHome}
+                onClick={() => {
+                    navigate(`${paths.home.path}`);
+                }}
+            >
+                ホームに戻る
+            </IconTextButton>
         </div>
     );
 }

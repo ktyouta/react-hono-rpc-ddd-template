@@ -1,4 +1,5 @@
 import { MdRefresh, MdWifiOff } from 'react-icons/md';
+import { IconTextButton } from '../../ui/icon-text-button/icon-text-button';
 
 type PropsType = {
     onRetry: () => void;
@@ -19,16 +20,12 @@ export function ConnectionErrorScreen(props: PropsType) {
                     通信環境を確認し、しばらくしてから再度お試しください。
                 </p>
             </div>
-            <button
-                type="button"
+            <IconTextButton
+                icon={MdRefresh}
                 onClick={props.onRetry}
-                className="flex items-center gap-1 px-4 py-2 text-xl text-accent hover:opacity-80"
             >
-                <MdRefresh className="text-2xl" />
-                <span className="underline">
-                    再試行
-                </span>
-            </button>
+                再試行
+            </IconTextButton>
         </div>
     );
 }

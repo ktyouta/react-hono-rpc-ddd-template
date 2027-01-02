@@ -2,6 +2,7 @@ import { paths } from '@/config/paths';
 import { useErrorBoundary } from 'react-error-boundary';
 import { MdErrorOutline, MdHome } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import { IconTextButton } from '../../ui/icon-text-button/icon-text-button';
 
 export function Errors() {
 
@@ -11,30 +12,25 @@ export function Errors() {
     const { resetBoundary } = useErrorBoundary();
 
     return (
-        <div className="w-full h-screen p-2 box-border text-center">
-            <div className="h-[87%] flex items-center justify-center">
-                <div className="flex flex-col gap-2 items-center">
-                    <MdErrorOutline className="text-[40px] text-danger" />
-                    <h5 className="text-xl font-bold">
-                        エラーが発生しました
-                    </h5>
-                    <p>
-                        ホームに戻るか、時間をおいて再試行してください。
-                    </p>
-                </div>
+        <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-6 px-4 py-8 text-center">
+            <div className="flex flex-col items-center gap-2">
+                <MdErrorOutline className="text-[40px] text-danger" />
+                <h5 className="text-xl font-bold">
+                    エラーが発生しました
+                </h5>
+                <p>
+                    ホームに戻るか、時間をおいて再試行してください。
+                </p>
             </div>
-            <div className="h-[13%] flex justify-center items-center gap-1 text-accent">
-                <MdHome className="text-2xl mr-1" />
-                <span
-                    onClick={() => {
-                        resetBoundary();
-                        navigate(`${paths.home.path}`);
-                    }}
-                    className="cursor-pointer underline text-xl hover:opacity-80"
-                >
-                    ホームに戻る
-                </span>
-            </div>
+            <IconTextButton
+                icon={MdHome}
+                onClick={() => {
+                    resetBoundary();
+                    navigate(`${paths.home.path}`);
+                }}
+            >
+                ホームに戻る
+            </IconTextButton>
         </div>
     );
 }
